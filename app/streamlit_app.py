@@ -1,4 +1,4 @@
-"""AI Chest X-Ray Scan — Clean medical SaaS portal modeled on aidoctorscan.com."""
+"""AI Chest X-Ray Scan — Clinical Triage & Grad-CAM Portal."""
 
 from __future__ import annotations
 
@@ -347,7 +347,7 @@ with tab_scan:
                 use_container_width=True,
             )
 
-    # 3-step How It Works section (matching aidoctorscan.com)
+    # 3-step How It Works section
     st.markdown('<div class="section-h2">From X-ray to guidance in under a minute</div>', unsafe_allow_html=True)
     s1, s2, s3 = st.columns(3, gap="medium")
     with s1:
@@ -384,7 +384,7 @@ with tab_scan:
             unsafe_allow_html=True,
         )
 
-    # FAQ section (matching aidoctorscan.com)
+    # FAQ section
     st.markdown('<div class="section-h2">Quick answers before you upload</div>', unsafe_allow_html=True)
     with st.expander("Is the chest X-ray check really free?"):
         st.write("Yes. This is an open-source, scientifically validated educational triage tool with no login or paywall.")

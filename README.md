@@ -1,14 +1,6 @@
----
-title: AI Chest X-Ray Pneumonia Scan
-emoji: 🫁
-colorFrom: blue
-colorTo: teal
-sdk: docker
-app_port: 8000
-pinned: false
----
-
 # Pneumonia Detection from Chest X-Ray Images Using CNN
+
+**Live Web App:** https://pneumonia-xray-cnn.onrender.com/
 
 A scientifically rigorous, calibrated, and explainable deep learning system for pediatric **Pneumonia Detection** from Chest X-Ray radiographs, built on the real **Kermany et al. (*Cell*, 2018)** dataset.
 
