@@ -1,4 +1,4 @@
-"""Clean, light-mode Radiology AI portal inspired by aidoctorscan.com."""
+"""AI Chest X-Ray Scan — Clean medical SaaS portal modeled on aidoctorscan.com."""
 
 from __future__ import annotations
 
@@ -20,84 +20,156 @@ from src.pneumonia_cnn.config import ARTIFACTS_DIR, PLOTS_DIR
 from src.pneumonia_cnn.predict import predict_xray_image
 
 st.set_page_config(
-    page_title="AI Chest X-Ray Scan — Pneumonia Detection",
+    page_title="AI Chest X-Ray Scan | Instant Triage & Confidence Score",
     page_icon="🫁",
     layout="wide",
     initial_sidebar_state="collapsed",
 )
 
-# Force crisp medical light-mode contrast across all widgets & text
 st.markdown(
     """
     <style>
+    /* Hide default Streamlit chrome for a clean web app look */
+    #MainMenu {visibility: hidden;}
+    footer {visibility: hidden;}
+    .stDeployButton {display: none;}
+
     .stApp {
-        background-color: #f8fafc;
-        color: #0f172a;
+        background-color: #f8fafc !important;
+        color: #0f172a !important;
+    }
+    .block-container {
+        max-width: 1120px !important;
+        padding-top: 1.5rem !important;
+        padding-bottom: 3rem !important;
     }
     h1, h2, h3, h4, p, label, span, div {
         color: #0f172a;
     }
-    .nav-bar {
+
+    /* Top Navbar */
+    .top-nav {
         display: flex;
         align-items: center;
         justify-content: space-between;
         background: #ffffff;
         border: 1px solid #e2e8f0;
         border-radius: 14px;
-        padding: 0.9rem 1.5rem;
-        margin-bottom: 1.2rem;
+        padding: 0.85rem 1.5rem;
+        margin-bottom: 1.5rem;
         box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
     }
-    .nav-brand {
+    .brand-title {
         font-size: 1.2rem;
-        font-weight: 700;
+        font-weight: 800;
+        color: #0284c7 !important;
+        letter-spacing: -0.02em;
+    }
+    .brand-pill {
+        background: #ecfeff;
         color: #0369a1 !important;
+        border: 1px solid #bae6fd;
+        padding: 0.25rem 0.75rem;
+        border-radius: 999px;
+        font-size: 0.8rem;
+        font-weight: 600;
     }
-    .nav-tag {
-        font-size: 0.85rem;
-        color: #475569 !important;
-        font-weight: 500;
-    }
-    .hero-box {
-        background: linear-gradient(135deg, #ffffff 0%, #eff6ff 100%);
-        border: 1px solid #bfdbfe;
-        border-radius: 18px;
-        padding: 1.75rem 2rem;
-        margin-bottom: 1.4rem;
+
+    /* Hero Section */
+    .hero-wrap {
         text-align: center;
+        padding: 1rem 1rem 1.5rem 1rem;
     }
-    .hero-title {
-        font-size: 2.1rem;
+    .hero-h1 {
+        font-size: 2.5rem;
         font-weight: 800;
         color: #0f172a !important;
-        margin: 0 0 0.45rem 0;
+        line-height: 1.15;
+        letter-spacing: -0.03em;
+        margin-bottom: 0.65rem;
     }
-    .hero-sub {
-        font-size: 1.02rem;
+    .hero-p {
+        font-size: 1.08rem;
         color: #475569 !important;
-        max-width: 720px;
-        margin: 0 auto 1rem auto;
+        max-width: 680px;
+        margin: 0 auto 1.1rem auto;
+        line-height: 1.55;
     }
-    .badge-row {
+    .trust-row {
         display: flex;
         justify-content: center;
         flex-wrap: wrap;
-        gap: 0.55rem;
+        gap: 0.5rem;
     }
-    .med-badge {
-        background-color: #e0f2fe;
+    .trust-chip {
+        background: #e0f2fe;
         color: #0369a1 !important;
-        padding: 0.3rem 0.85rem;
+        padding: 0.28rem 0.85rem;
         border-radius: 999px;
         font-size: 0.82rem;
         font-weight: 600;
     }
-    .card-box {
-        background-color: #ffffff;
+
+    /* Cards */
+    .scan-card {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 18px;
+        padding: 1.5rem;
+        box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+    }
+    .step-card {
+        background: #ffffff;
         border: 1px solid #e2e8f0;
         border-radius: 16px;
-        padding: 1.35rem 1.5rem;
-        box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+        padding: 1.35rem 1.25rem;
+        height: 100%;
+        box-shadow: 0 2px 6px rgba(15, 23, 42, 0.03);
+    }
+    .step-num {
+        display: inline-block;
+        background: #0284c7;
+        color: #ffffff !important;
+        width: 28px;
+        height: 28px;
+        line-height: 28px;
+        text-align: center;
+        border-radius: 50%;
+        font-weight: 700;
+        font-size: 0.85rem;
+        margin-bottom: 0.65rem;
+    }
+    .step-title {
+        font-size: 1.05rem;
+        font-weight: 700;
+        color: #0f172a !important;
+        margin-bottom: 0.35rem;
+    }
+    .step-desc {
+        font-size: 0.9rem;
+        color: #475569 !important;
+        line-height: 1.45;
+        margin: 0;
+    }
+    .section-h2 {
+        text-align: center;
+        font-size: 1.65rem;
+        font-weight: 800;
+        color: #0f172a !important;
+        margin: 2.2rem 0 1.1rem 0;
+    }
+
+    /* Force clean light buttons & uploader even if browser prefers dark */
+    .stButton > button {
+        background-color: #ffffff !important;
+        color: #0369a1 !important;
+        border: 1px solid #bae6fd !important;
+        border-radius: 10px !important;
+        font-weight: 600 !important;
+    }
+    .stButton > button:hover {
+        background-color: #e0f2fe !important;
+        border-color: #0284c7 !important;
     }
     </style>
     """,
@@ -117,21 +189,21 @@ SAMPLE_DIR = PROJECT_ROOT / "sample_xrays"
 
 st.markdown(
     """
-    <div class="nav-bar">
-        <div class="nav-brand">🫁 AI Chest X-Ray Scan</div>
-        <div class="nav-tag">Educational Triage &amp; Grad-CAM Radiology Support</div>
+    <div class="top-nav">
+        <div class="brand-title">🫁 AI Chest X-Ray Scan</div>
+        <div class="brand-pill">Free • Private • Calibrated ResNet-18 + Grad-CAM</div>
     </div>
-    <div class="hero-box">
-        <div class="hero-title">Instant AI Chest X-Ray Pneumonia Screening</div>
-        <div class="hero-sub">
-            Upload a chest radiograph for calibrated deep learning triage, Grad-CAM lung localization,
-            and structured questions to discuss with your doctor.
+    <div class="hero-wrap">
+        <div class="hero-h1">Upload a chest X-ray, understand what it may show</div>
+        <div class="hero-p">
+            Get an instant, temperature-scaled pneumonia triage assessment, Grad-CAM lung localization,
+            and structured questions to take to your healthcare provider.
         </div>
-        <div class="badge-row">
-            <span class="med-badge">97.25% Test Accuracy</span>
-            <span class="med-badge">0.9929 ROC-AUC</span>
-            <span class="med-badge">Temperature-Scaled</span>
-            <span class="med-badge">Grad-CAM Localized</span>
+        <div class="trust-row">
+            <span class="trust-chip">97.25% Test Accuracy</span>
+            <span class="trust-chip">0.9929 ROC-AUC</span>
+            <span class="trust-chip">98.05% Sensitivity</span>
+            <span class="trust-chip">Zero Stored Images</span>
         </div>
     </div>
     """,
@@ -156,26 +228,25 @@ tab_scan, tab_val, tab_about = st.tabs(
 )
 
 with tab_scan:
-    left_col, right_col = st.columns([1.1, 1.9], gap="large")
+    left_col, right_col = st.columns([1.05, 1.95], gap="large")
 
     with left_col:
-        st.markdown("#### 1. Upload Chest X-Ray")
+        st.markdown("#### 1. Add a chest X-ray & context")
         uploaded = st.file_uploader(
             "Upload Chest X-Ray (JPG, JPEG, PNG)",
             type=["jpg", "jpeg", "png"],
             label_visibility="collapsed",
         )
 
-        st.markdown("**Optional Clinical Context** *(used for doctor questions only)*")
         c_age = st.selectbox(
-            "Patient Group",
+            "Patient Age Group (Optional)",
             ["Not specified", "Pediatric (0–17)", "Adult (18–64)", "Senior (65+)"],
         )
         c_sym1, c_sym2 = st.columns(2)
         has_fever = c_sym1.checkbox("Fever")
-        has_cough = c_sym2.checkbox("Cough / Shortness of Breath")
+        has_cough = c_sym2.checkbox("Persistent Cough")
 
-        st.markdown("**Or try a verified holdout test scan:**")
+        st.markdown("**Or try a verified holdout test X-ray:**")
         b1, b2 = st.columns(2)
         pneu_sample = SAMPLE_DIR / "sample_pneumonia.jpg"
         norm_sample = SAMPLE_DIR / "sample_normal.jpg"
@@ -197,22 +268,22 @@ with tab_scan:
             st.image(sample_img.convert("RGB"), caption=sample_caption, use_container_width=True)
 
     with right_col:
-        st.markdown("#### 2. Triage Assessment & Grad-CAM Findings")
+        st.markdown("#### 2. Your triage level & Grad-CAM analysis")
         if sample_img is None:
             st.markdown(
                 """
-                <div class="card-box">
-                    <p style="color:#475569 !important; margin:0; font-size:0.98rem;">
-                        Upload a chest X-ray on the left (or click <b>Sample Pneumonia</b> / <b>Sample Normal</b>)
-                        to receive a calibrated triage level, probability breakdown, Grad-CAM lung attention map,
-                        and questions for your doctor.
+                <div class="scan-card">
+                    <p style="color:#475569 !important; margin:0; font-size:0.98rem; line-height:1.6;">
+                        <b>Ready to analyze:</b> Upload a clear chest X-ray (JPG or PNG) on the left,
+                        or click <b>Sample Pneumonia</b> / <b>Sample Normal</b> to see a real holdout radiograph
+                        analyzed with Temperature-Scaled probabilities and Grad-CAM lung localization.
                     </p>
                 </div>
                 """,
                 unsafe_allow_html=True,
             )
         else:
-            with st.spinner("Analyzing radiograph with calibrated ResNet-18 & Grad-CAM..."):
+            with st.spinner("Analyzing lung fields & generating Grad-CAM attention..."):
                 res = predict_xray_image(sample_img, include_gradcam=True, ckpt_path=CKPT_PATH)
 
             prob = res["pneumonia_probability"]
@@ -225,33 +296,33 @@ with tab_scan:
 
             k1, k2, k3 = st.columns(3)
             k1.metric("Prediction", res["prediction"])
-            k2.metric("P(Pneumonia)", f"{prob:.2%}")
-            k3.metric("P(Normal)", f"{res['normal_probability']:.2%}")
+            k2.metric("Confidence P(Pneumonia)", f"{prob:.2%}")
+            k3.metric("Confidence P(Normal)", f"{res['normal_probability']:.2%}")
             st.progress(min(max(prob, 0.0), 1.0))
 
             overlay_bytes = base64.b64decode(res["gradcam_overlay_png_base64"])
             st.image(
                 Image.open(io.BytesIO(overlay_bytes)),
-                caption="Grad-CAM Lung Attention Map (Warm/Red = regions driving the pneumonia score)",
+                caption="Grad-CAM Lung Attention (Warm/Red = lung regions driving the pneumonia score)",
                 use_container_width=True,
             )
 
-            st.markdown("#### Summary of Findings & Next Steps")
+            st.markdown("#### Summary of Findings")
             if res["predicted_label"] == 1:
                 st.markdown(
                     f"- The calibrated CNN (`{res['arch']}`, Temperature $T={res['temperature']:.2f}$) detected radiographic patterns consistent with **pulmonary opacity / pneumonia** (`{prob:.1%}` probability vs `{res['clinical_threshold']:.1%}` screening threshold).\n"
-                    "- Highlighted warm regions in the Grad-CAM overlay show which lung fields drove this assessment."
+                    "- Warm regions in the Grad-CAM overlay highlight the lung zones that most strongly influenced this score."
                 )
             else:
                 st.markdown(
                     f"- No strong radiographic signature of pneumonia was detected (`{prob:.1%}` probability, below the `{res['clinical_threshold']:.1%}` screening threshold).\n"
-                    "- Clinical correlation is still essential if symptoms persist."
+                    "- Always correlate with physical examination and symptoms."
                 )
 
-            st.markdown("#### Questions to Take to Your Doctor / Radiologist")
+            st.markdown("#### Questions to Take to Your Healthcare Provider")
             questions = [
-                "Do the highlighted lung zones on this radiograph correspond to focal consolidation, interstitial infiltrate, or normal vascular markings?",
-                "Based on my physical exam and vitals, is a follow-up chest X-ray, pulse oximetry, or lab work (CBC / CRP) warranted?",
+                "Do the highlighted lung zones correspond to focal consolidation, interstitial infiltrate, or normal vascular markings?",
+                "Based on my physical exam and vitals, is a follow-up radiograph, pulse oximetry, or lab work (CBC / CRP) warranted?",
             ]
             if has_fever or has_cough:
                 questions.append("Given the reported fever/cough symptoms, should bacterial vs viral etiology be evaluated?")
@@ -276,10 +347,56 @@ with tab_scan:
                 use_container_width=True,
             )
 
-    st.info(
-        "**Medical & Privacy Notice:** Uploaded images are processed in-memory for real-time evaluation and are not stored on disk. "
-        "This educational/research tool is **not** a substitute for professional medical diagnosis by a licensed physician or radiologist."
-    )
+    # 3-step How It Works section (matching aidoctorscan.com)
+    st.markdown('<div class="section-h2">From X-ray to guidance in under a minute</div>', unsafe_allow_html=True)
+    s1, s2, s3 = st.columns(3, gap="medium")
+    with s1:
+        st.markdown(
+            """
+            <div class="step-card">
+                <div class="step-num">1</div>
+                <div class="step-title">Add a chest X-ray &amp; context</div>
+                <p class="step-desc">Upload a clear JPG or PNG radiograph and optionally note age group, fever, or cough.</p>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+    with s2:
+        st.markdown(
+            """
+            <div class="step-card">
+                <div class="step-num">2</div>
+                <div class="step-title">AI analyzes the lung fields</div>
+                <p class="step-desc">Our calibrated ResNet-18 CNN scores opacity patterns and maps attention with Grad-CAM.</p>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+    with s3:
+        st.markdown(
+            """
+            <div class="step-card">
+                <div class="step-num">3</div>
+                <div class="step-title">Get your triage level</div>
+                <p class="step-desc">Receive a calibrated confidence score, urgency tier, and questions for your doctor.</p>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+
+    # FAQ section (matching aidoctorscan.com)
+    st.markdown('<div class="section-h2">Quick answers before you upload</div>', unsafe_allow_html=True)
+    with st.expander("Is the chest X-ray check really free?"):
+        st.write("Yes. This is an open-source, scientifically validated educational triage tool with no login or paywall.")
+    with st.expander("What kinds of photos can I upload?"):
+        st.write("Standard frontal (PA or AP) chest X-ray images in JPG, JPEG, or PNG format.")
+    with st.expander("Is my X-ray stored anywhere?"):
+        st.write("No. Uploaded radiographs are processed strictly in-memory during your session and are never written to disk.")
+    with st.expander("Is this a medical diagnosis?"):
+        st.write(
+            "No. This tool is an educational and clinical decision-support aid only. It does not replace evaluation, "
+            "diagnosis, or treatment by a licensed physician or radiologist."
+        )
 
 with tab_val:
     c1, c2, c3, c4, c5 = st.columns(5)
