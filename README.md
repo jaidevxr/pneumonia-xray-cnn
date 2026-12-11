@@ -1,6 +1,7 @@
 # Pneumonia Detection from Chest X-Ray Images Using CNN
 
-**Live Web App:** https://pneumonia-xray-cnn.onrender.com/
+**Live Web App:** https://pneumonia-xray-cnn.onrender.com/  
+**Full Scientific Report:** [docs/SCIENTIFIC_REPORT.md](docs/SCIENTIFIC_REPORT.md)
 
 A scientifically rigorous, calibrated, and explainable deep learning system for pediatric **Pneumonia Detection** from Chest X-Ray radiographs, built on the real **Kermany et al. (*Cell*, 2018)** dataset.
 
