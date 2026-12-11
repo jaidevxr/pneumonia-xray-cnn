@@ -1,22 +1,30 @@
-"""Inference service for Chest X-Ray Pneumonia screening with Grad-CAM."""
+"""Lightweight inference service for Chest X-Ray Pneumonia screening with Grad-CAM."""
 
 from __future__ import annotations
 
 import base64
 import io
+import math
 from functools import lru_cache
 from pathlib import Path
 from typing import Any, Dict, Tuple
 
-import numpy as np
 import torch
 from PIL import Image
+from torchvision import transforms
 
-from .config import ARTIFACTS_DIR, CLASS_NAMES, IMAGE_SIZE
-from .data import get_transforms
-from .evaluate import sigmoid
+from .config import ARTIFACTS_DIR, CLASS_NAMES, IMAGE_SIZE, IMAGENET_MEAN, IMAGENET_STD
 from .gradcam import GradCAM, overlay_gradcam_on_image
 from .models import build_cnn_model
+
+torch.set_num_threads(1)
+
+
+def _sigmoid_scalar(x: float) -> float:
+    if x >= 0:
+        return 1.0 / (1.0 + math.exp(-x))
+    ex = math.exp(x)
+    return ex / (1.0 + ex)
 
 
 @lru_cache(maxsize=2)
@@ -57,8 +65,19 @@ def predict_xray_image(
     temperature = float(ckpt["temperature"])
     threshold = float(ckpt["optimal_threshold"])
 
-    _, eval_tf = get_transforms(image_size=image_size)
+    eval_tf = transforms.Compose(
+        [
+            transforms.Resize((image_size, image_size)),
+            transforms.ToTensor(),
+            transforms.Normalize(mean=IMAGENET_MEAN, std=IMAGENET_STD),
+        ]
+    )
+
+    # Downsample oversized uploads early to keep RAM usage low on 512MB containers
     rgb = pil_img.convert("RGB")
+    if max(rgb.size) > 512:
+        rgb.thumbnail((512, 512), Image.Resampling.BILINEAR)
+
     inp = eval_tf(rgb).unsqueeze(0)
 
     overlay_b64 = None
@@ -76,7 +95,7 @@ def predict_xray_image(
         with torch.no_grad():
             logit = float(model(inp).item())
 
-    prob = float(sigmoid(np.array([logit / temperature]))[0])
+    prob = _sigmoid_scalar(logit / temperature)
     pred_label = int(prob >= threshold)
 
     return {

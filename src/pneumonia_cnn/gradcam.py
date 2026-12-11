@@ -5,9 +5,6 @@ from __future__ import annotations
 from pathlib import Path
 from typing import List, Tuple
 
-import matplotlib
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt
 import numpy as np
 import torch
 import torch.nn as nn
@@ -54,7 +51,6 @@ class GradCAM:
         score.backward()
 
         assert self._activations is not None and self._gradients is not None
-        # Global average pooling of gradients over spatial dimensions
         weights = self._gradients.mean(dim=(2, 3), keepdim=True)
         cam = (weights * self._activations).sum(dim=1, keepdim=True)
         cam = F.relu(cam)
@@ -64,13 +60,22 @@ class GradCAM:
             mode="bilinear",
             align_corners=False,
         )
-        cam_np = cam.squeeze().cpu().numpy()
+        cam_np = cam.squeeze().detach().cpu().numpy()
         cam_min, cam_max = float(cam_np.min()), float(cam_np.max())
         if cam_max - cam_min > 1e-8:
             cam_np = (cam_np - cam_min) / (cam_max - cam_min)
         else:
             cam_np = np.zeros_like(cam_np)
         return cam_np, float(logit.detach().item())
+
+
+def _jet_colormap(x: np.ndarray) -> np.ndarray:
+    """Pure-NumPy Jet colormap mapping [0, 1] -> RGB [0, 1] without Matplotlib."""
+    four_val = 4.0 * x
+    r = np.clip(np.minimum(four_val - 1.5, -four_val + 4.5), 0.0, 1.0)
+    g = np.clip(np.minimum(four_val - 0.5, -four_val + 3.5), 0.0, 1.0)
+    b = np.clip(np.minimum(four_val + 0.5, -four_val + 2.5), 0.0, 1.0)
+    return np.stack([r, g, b], axis=-1).astype(np.float32)
 
 
 def overlay_gradcam_on_image(
@@ -81,7 +86,7 @@ def overlay_gradcam_on_image(
     """Blend a [0, 1] Grad-CAM heatmap onto the original chest X-ray image."""
     base = pil_img.convert("RGB").resize((cam_heatmap.shape[1], cam_heatmap.shape[0]))
     base_np = np.asarray(base, dtype=np.float32) / 255.0
-    jet = matplotlib.colormaps["jet"](cam_heatmap)[..., :3].astype(np.float32)
+    jet = _jet_colormap(cam_heatmap)
     blended = (1.0 - alpha) * base_np + alpha * jet
     blended = np.clip(blended * 255.0, 0, 255).astype(np.uint8)
     return Image.fromarray(blended)
@@ -92,6 +97,10 @@ def save_gradcam_gallery(
     out_path: Path,
 ) -> str:
     """Save a side-by-side Grad-CAM gallery of test X-ray predictions."""
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
     n = len(cases)
     fig, axes = plt.subplots(n, 2, figsize=(8, 3.6 * n))
     if n == 1:
