@@ -35,8 +35,8 @@ st.markdown(
     .stDeployButton {display: none;}
 
     .stApp {
-        background-color: #f8fafc !important;
-        color: #0f172a !important;
+        background-color: #F6F9FC !important;
+        color: #14202B !important;
     }
     .block-container {
         max-width: 1120px !important;
@@ -44,7 +44,7 @@ st.markdown(
         padding-bottom: 3rem !important;
     }
     h1, h2, h3, h4, p, label, span, div {
-        color: #0f172a;
+        color: #14202B;
     }
 
     /* Top Navbar */
@@ -53,22 +53,22 @@ st.markdown(
         align-items: center;
         justify-content: space-between;
         background: #ffffff;
-        border: 1px solid #e2e8f0;
+        border: 1px solid #E4EAF0;
         border-radius: 14px;
         padding: 0.85rem 1.5rem;
         margin-bottom: 1.5rem;
-        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+        box-shadow: 0 1px 3px rgba(20, 32, 43, 0.04);
     }
     .brand-title {
         font-size: 1.2rem;
         font-weight: 800;
-        color: #0284c7 !important;
+        color: #1568A6 !important;
         letter-spacing: -0.02em;
     }
     .brand-pill {
-        background: #ecfeff;
-        color: #0369a1 !important;
-        border: 1px solid #bae6fd;
+        background: #E7F1F9;
+        color: #1568A6 !important;
+        border: 1px solid #D3E4F3;
         padding: 0.25rem 0.75rem;
         border-radius: 999px;
         font-size: 0.8rem;
@@ -83,14 +83,14 @@ st.markdown(
     .hero-h1 {
         font-size: 2.5rem;
         font-weight: 800;
-        color: #0f172a !important;
+        color: #14202B !important;
         line-height: 1.15;
         letter-spacing: -0.03em;
         margin-bottom: 0.65rem;
     }
     .hero-p {
         font-size: 1.08rem;
-        color: #475569 !important;
+        color: #46586A !important;
         max-width: 680px;
         margin: 0 auto 1.1rem auto;
         line-height: 1.55;
@@ -102,8 +102,8 @@ st.markdown(
         gap: 0.5rem;
     }
     .trust-chip {
-        background: #e0f2fe;
-        color: #0369a1 !important;
+        background: #E7F1F9;
+        color: #1568A6 !important;
         padding: 0.28rem 0.85rem;
         border-radius: 999px;
         font-size: 0.82rem;
@@ -113,22 +113,22 @@ st.markdown(
     /* Cards */
     .scan-card {
         background: #ffffff;
-        border: 1px solid #e2e8f0;
+        border: 1px solid #E4EAF0;
         border-radius: 18px;
         padding: 1.5rem;
-        box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+        box-shadow: 0 4px 16px rgba(20, 32, 43, 0.04);
     }
     .step-card {
         background: #ffffff;
-        border: 1px solid #e2e8f0;
+        border: 1px solid #E4EAF0;
         border-radius: 16px;
         padding: 1.35rem 1.25rem;
         height: 100%;
-        box-shadow: 0 2px 6px rgba(15, 23, 42, 0.03);
+        box-shadow: 0 2px 6px rgba(20, 32, 43, 0.03);
     }
     .step-num {
         display: inline-block;
-        background: #0284c7;
+        background: #0E8F8A;
         color: #ffffff !important;
         width: 28px;
         height: 28px;
@@ -142,12 +142,12 @@ st.markdown(
     .step-title {
         font-size: 1.05rem;
         font-weight: 700;
-        color: #0f172a !important;
+        color: #14202B !important;
         margin-bottom: 0.35rem;
     }
     .step-desc {
         font-size: 0.9rem;
-        color: #475569 !important;
+        color: #46586A !important;
         line-height: 1.45;
         margin: 0;
     }
@@ -155,21 +155,21 @@ st.markdown(
         text-align: center;
         font-size: 1.65rem;
         font-weight: 800;
-        color: #0f172a !important;
+        color: #14202B !important;
         margin: 2.2rem 0 1.1rem 0;
     }
 
     /* Force clean light buttons & uploader even if browser prefers dark */
     .stButton > button {
-        background-color: #ffffff !important;
-        color: #0369a1 !important;
-        border: 1px solid #bae6fd !important;
+        background-color: #1568A6 !important;
+        color: #ffffff !important;
+        border: 1px solid #1568A6 !important;
         border-radius: 10px !important;
         font-weight: 600 !important;
     }
     .stButton > button:hover {
-        background-color: #e0f2fe !important;
-        border-color: #0284c7 !important;
+        background-color: #114F80 !important;
+        border-color: #114F80 !important;
     }
     </style>
     """,
