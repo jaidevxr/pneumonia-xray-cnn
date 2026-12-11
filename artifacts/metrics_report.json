@@ -1,0 +1,232 @@
+{
+  "generated_at_utc": "2026-12-11T15:33:48.879399+00:00",
+  "dataset": {
+    "name": "Kermany et al. (Cell 2018) Chest X-Ray Pneumonia",
+    "audit": {
+      "raw_counts": {
+        "train": 4077,
+        "valid": 1165,
+        "test": 582
+      },
+      "removed_cross_split_or_intra_duplicates": {
+        "train": 0,
+        "valid": 0,
+        "test": 0,
+        "train_leaks_into_val_or_test": 0,
+        "valid_leaks_into_test": 0
+      },
+      "clean_splits": {
+        "train": {
+          "total": 4077,
+          "pneumonia": 2973,
+          "normal": 1104
+        },
+        "valid": {
+          "total": 1165,
+          "pneumonia": 861,
+          "normal": 304
+        },
+        "test": {
+          "total": 582,
+          "pneumonia": 411,
+          "normal": 171
+        }
+      }
+    },
+    "train_pos_weight": 0.3713
+  },
+  "training_histories": {
+    "custom_se_cnn": [
+      {
+        "epoch": 1,
+        "train_loss": 0.176,
+        "train_acc": 0.8585,
+        "val_loss": 0.1134,
+        "val_auc": 0.9793,
+        "val_acc": 0.9039,
+        "seconds": 206.5
+      },
+      {
+        "epoch": 2,
+        "train_loss": 0.1217,
+        "train_acc": 0.9056,
+        "val_loss": 0.0884,
+        "val_auc": 0.9854,
+        "val_acc": 0.9202,
+        "seconds": 221.9
+      },
+      {
+        "epoch": 3,
+        "train_loss": 0.1049,
+        "train_acc": 0.9203,
+        "val_loss": 0.0736,
+        "val_auc": 0.989,
+        "val_acc": 0.9528,
+        "seconds": 234.5
+      }
+    ],
+    "resnet18": [
+      {
+        "epoch": 1,
+        "train_loss": 0.1041,
+        "train_acc": 0.9252,
+        "val_loss": 0.0679,
+        "val_auc": 0.9924,
+        "val_acc": 0.9476,
+        "seconds": 284.8
+      },
+      {
+        "epoch": 2,
+        "train_loss": 0.067,
+        "train_acc": 0.9524,
+        "val_loss": 0.0717,
+        "val_auc": 0.9953,
+        "val_acc": 0.9373,
+        "seconds": 321.1
+      },
+      {
+        "epoch": 3,
+        "train_loss": 0.0481,
+        "train_acc": 0.9713,
+        "val_loss": 0.0394,
+        "val_auc": 0.9969,
+        "val_acc": 0.9785,
+        "seconds": 321.9
+      },
+      {
+        "epoch": 4,
+        "train_loss": 0.0352,
+        "train_acc": 0.9772,
+        "val_loss": 0.0385,
+        "val_auc": 0.9968,
+        "val_acc": 0.9725,
+        "seconds": 328.8
+      }
+    ]
+  },
+  "selected_model": {
+    "arch": "resnet18",
+    "temperature": 0.859,
+    "threshold_optimization": {
+      "optimal_threshold": 0.46,
+      "val_sensitivity": 0.9837,
+      "val_accuracy": 0.9794,
+      "val_f2": 0.9847
+    }
+  },
+  "test_evaluation": {
+    "winner_at_default_0_50": {
+      "threshold": 0.5,
+      "accuracy": 0.9708,
+      "accuracy_ci95": [
+        0.957,
+        0.9829
+      ],
+      "roc_auc": 0.9929,
+      "roc_auc_ci95": [
+        0.9864,
+        0.9972
+      ],
+      "pr_auc": 0.997,
+      "pr_auc_ci95": [
+        0.994,
+        0.9989
+      ],
+      "sensitivity_recall": 0.9781,
+      "specificity": 0.9532,
+      "precision_ppv": 0.9805,
+      "npv": 0.9477,
+      "f1_score": 0.9793,
+      "f2_score": 0.9786,
+      "brier_score": 0.0246,
+      "ece": 0.0132,
+      "confusion_matrix": {
+        "tn": 163,
+        "fp": 8,
+        "fn": 9,
+        "tp": 402
+      }
+    },
+    "winner_at_clinical_threshold": {
+      "threshold": 0.46,
+      "accuracy": 0.9725,
+      "accuracy_ci95": [
+        0.9588,
+        0.9845
+      ],
+      "roc_auc": 0.9929,
+      "roc_auc_ci95": [
+        0.9864,
+        0.9972
+      ],
+      "pr_auc": 0.997,
+      "pr_auc_ci95": [
+        0.994,
+        0.9989
+      ],
+      "sensitivity_recall": 0.9805,
+      "specificity": 0.9532,
+      "precision_ppv": 0.9805,
+      "npv": 0.9532,
+      "f1_score": 0.9805,
+      "f2_score": 0.9805,
+      "brier_score": 0.0246,
+      "ece": 0.0132,
+      "confusion_matrix": {
+        "tn": 163,
+        "fp": 8,
+        "fn": 8,
+        "tp": 403
+      }
+    },
+    "baseline_model": {
+      "arch": "custom_se_cnn",
+      "at_0_50": {
+        "threshold": 0.5,
+        "accuracy": 0.9381,
+        "accuracy_ci95": [
+          0.9175,
+          0.957
+        ],
+        "roc_auc": 0.9863,
+        "roc_auc_ci95": [
+          0.9783,
+          0.9927
+        ],
+        "pr_auc": 0.9941,
+        "pr_auc_ci95": [
+          0.9904,
+          0.997
+        ],
+        "sensitivity_recall": 0.9392,
+        "specificity": 0.9357,
+        "precision_ppv": 0.9723,
+        "npv": 0.8649,
+        "f1_score": 0.9554,
+        "f2_score": 0.9456,
+        "brier_score": 0.045,
+        "ece": 0.0418,
+        "confusion_matrix": {
+          "tn": 160,
+          "fp": 11,
+          "fn": 25,
+          "tp": 386
+        }
+      }
+    },
+    "mcnemar_test_winner_vs_baseline": {
+      "model_a_only_correct": 23,
+      "model_b_only_correct": 4,
+      "discordant_pairs": 27,
+      "p_value": 0.000311,
+      "statistically_significant_alpha_0_05": true
+    }
+  },
+  "plots": {
+    "training_curves": "C:\\Users\\jaiy9\\OneDrive\\Desktop\\Saurabh\\artifacts\\plots\\training_curves.png",
+    "roc_pr_curves": "C:\\Users\\jaiy9\\OneDrive\\Desktop\\Saurabh\\artifacts\\plots\\roc_pr_curves.png",
+    "calibration_curve": "C:\\Users\\jaiy9\\OneDrive\\Desktop\\Saurabh\\artifacts\\plots\\calibration_curve.png",
+    "confusion_matrix": "C:\\Users\\jaiy9\\OneDrive\\Desktop\\Saurabh\\artifacts\\plots\\confusion_matrix.png",
+    "gradcam_gallery": "C:\\Users\\jaiy9\\OneDrive\\Desktop\\Saurabh\\artifacts\\plots\\gradcam_gallery.png"
+  }
+}
