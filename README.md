@@ -58,14 +58,21 @@ A scientifically rigorous, calibrated, and explainable deep learning system for 
 
 ## Quickstart
 
-### 1. Run the Clean Medical Scan UI (Streamlit)
-```bash
-streamlit run app/streamlit_app.py
-```
-
-### 2. Run the FastAPI Inference Server
+### 1. Run the React + Tailwind + FastAPI Full-Stack App (Recommended)
+`uvicorn` serves both the built React + Tailwind UI (`frontend/dist`) and the ML API on port `8000`:
 ```bash
 uvicorn api.main:app --reload --port 8000
+```
+Open `http://localhost:8000`.
+
+For frontend development with hot reload:
+```bash
+cd frontend && npm install && npm run dev
+```
+
+### 2. Run the Streamlit UI (Alternative)
+```bash
+streamlit run app/streamlit_app.py
 ```
 
 ### 3. Run the Test Suite
