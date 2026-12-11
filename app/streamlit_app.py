@@ -1,4 +1,4 @@
-"""Clean, user-friendly Radiology AI portal inspired by aidoctorscan.com."""
+"""Clean, light-mode Radiology AI portal inspired by aidoctorscan.com."""
 
 from __future__ import annotations
 
@@ -16,7 +16,7 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
-from src.pneumonia_cnn.config import ARTIFACTS_DIR
+from src.pneumonia_cnn.config import ARTIFACTS_DIR, PLOTS_DIR
 from src.pneumonia_cnn.predict import predict_xray_image
 
 st.set_page_config(
@@ -26,39 +26,68 @@ st.set_page_config(
     initial_sidebar_state="collapsed",
 )
 
+# Force crisp medical light-mode contrast across all widgets & text
 st.markdown(
     """
     <style>
     .stApp {
         background-color: #f8fafc;
+        color: #0f172a;
+    }
+    h1, h2, h3, h4, p, label, span, div {
+        color: #0f172a;
+    }
+    .nav-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 14px;
+        padding: 0.9rem 1.5rem;
+        margin-bottom: 1.2rem;
+        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    }
+    .nav-brand {
+        font-size: 1.2rem;
+        font-weight: 700;
+        color: #0369a1 !important;
+    }
+    .nav-tag {
+        font-size: 0.85rem;
+        color: #475569 !important;
+        font-weight: 500;
     }
     .hero-box {
         background: linear-gradient(135deg, #ffffff 0%, #eff6ff 100%);
-        border: 1px solid #dbeafe;
-        border-radius: 16px;
-        padding: 1.5rem 2rem;
-        margin-bottom: 1.25rem;
+        border: 1px solid #bfdbfe;
+        border-radius: 18px;
+        padding: 1.75rem 2rem;
+        margin-bottom: 1.4rem;
+        text-align: center;
     }
     .hero-title {
-        font-size: 1.95rem;
-        font-weight: 700;
-        color: #0f172a;
-        margin: 0 0 0.35rem 0;
+        font-size: 2.1rem;
+        font-weight: 800;
+        color: #0f172a !important;
+        margin: 0 0 0.45rem 0;
     }
     .hero-sub {
-        font-size: 1rem;
-        color: #475569;
-        margin: 0 0 0.85rem 0;
+        font-size: 1.02rem;
+        color: #475569 !important;
+        max-width: 720px;
+        margin: 0 auto 1rem auto;
     }
     .badge-row {
         display: flex;
+        justify-content: center;
         flex-wrap: wrap;
-        gap: 0.5rem;
+        gap: 0.55rem;
     }
     .med-badge {
         background-color: #e0f2fe;
-        color: #0369a1;
-        padding: 0.28rem 0.75rem;
+        color: #0369a1 !important;
+        padding: 0.3rem 0.85rem;
         border-radius: 999px;
         font-size: 0.82rem;
         font-weight: 600;
@@ -66,14 +95,21 @@ st.markdown(
     .card-box {
         background-color: #ffffff;
         border: 1px solid #e2e8f0;
-        border-radius: 14px;
-        padding: 1.25rem 1.5rem;
-        margin-bottom: 1rem;
+        border-radius: 16px;
+        padding: 1.35rem 1.5rem;
+        box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
     }
     </style>
     """,
     unsafe_allow_html=True,
 )
+
+
+def resolve_plot_path(raw_path: str, fallback_filename: str) -> Path:
+    """Resolve plot paths cross-platform (Windows local & Linux Streamlit Cloud)."""
+    filename = Path(raw_path.replace("\\", "/")).name if raw_path else fallback_filename
+    return PLOTS_DIR / filename
+
 
 CKPT_PATH = ARTIFACTS_DIR / "best_pneumonia_cnn.pt"
 REPORT_PATH = ARTIFACTS_DIR / "metrics_report.json"
@@ -81,10 +117,15 @@ SAMPLE_DIR = PROJECT_ROOT / "sample_xrays"
 
 st.markdown(
     """
+    <div class="nav-bar">
+        <div class="nav-brand">🫁 AI Chest X-Ray Scan</div>
+        <div class="nav-tag">Educational Triage &amp; Grad-CAM Radiology Support</div>
+    </div>
     <div class="hero-box">
-        <div class="hero-title">🫁 AI Chest X-Ray Pneumonia Scan</div>
+        <div class="hero-title">Instant AI Chest X-Ray Pneumonia Screening</div>
         <div class="hero-sub">
-            Upload a chest radiograph for instant, calibrated deep learning screening with Grad-CAM lung localization and structured clinical triage.
+            Upload a chest radiograph for calibrated deep learning triage, Grad-CAM lung localization,
+            and structured questions to discuss with your doctor.
         </div>
         <div class="badge-row">
             <span class="med-badge">97.25% Test Accuracy</span>
@@ -115,10 +156,10 @@ tab_scan, tab_val, tab_about = st.tabs(
 )
 
 with tab_scan:
-    left_col, right_col = st.columns([1.15, 1.85], gap="large")
+    left_col, right_col = st.columns([1.1, 1.9], gap="large")
 
     with left_col:
-        st.markdown("### 1. Upload Chest X-Ray")
+        st.markdown("#### 1. Upload Chest X-Ray")
         uploaded = st.file_uploader(
             "Upload Chest X-Ray (JPG, JPEG, PNG)",
             type=["jpg", "jpeg", "png"],
@@ -126,10 +167,13 @@ with tab_scan:
         )
 
         st.markdown("**Optional Clinical Context** *(used for doctor questions only)*")
-        c_age = st.selectbox("Patient Group", ["Not specified", "Pediatric (0–17)", "Adult (18–64)", "Senior (65+)"])
+        c_age = st.selectbox(
+            "Patient Group",
+            ["Not specified", "Pediatric (0–17)", "Adult (18–64)", "Senior (65+)"],
+        )
         c_sym1, c_sym2 = st.columns(2)
         has_fever = c_sym1.checkbox("Fever")
-        has_cough = c_sym2.checkbox("Persistent Cough / Shortness of Breath")
+        has_cough = c_sym2.checkbox("Cough / Shortness of Breath")
 
         st.markdown("**Or try a verified holdout test scan:**")
         b1, b2 = st.columns(2)
@@ -153,20 +197,22 @@ with tab_scan:
             st.image(sample_img.convert("RGB"), caption=sample_caption, use_container_width=True)
 
     with right_col:
-        st.markdown("### 2. Triage Assessment & Grad-CAM Findings")
+        st.markdown("#### 2. Triage Assessment & Grad-CAM Findings")
         if sample_img is None:
             st.markdown(
                 """
                 <div class="card-box">
-                    <p style="color:#64748b; margin:0;">
-                        Upload a chest X-ray on the left (or click a sample button) to receive a calibrated triage level, probability breakdown, Grad-CAM lung attention map, and questions for your doctor.
+                    <p style="color:#475569 !important; margin:0; font-size:0.98rem;">
+                        Upload a chest X-ray on the left (or click <b>Sample Pneumonia</b> / <b>Sample Normal</b>)
+                        to receive a calibrated triage level, probability breakdown, Grad-CAM lung attention map,
+                        and questions for your doctor.
                     </p>
                 </div>
                 """,
                 unsafe_allow_html=True,
             )
         else:
-            with st.spinner("Running calibrated CNN & Grad-CAM localization..."):
+            with st.spinner("Analyzing radiograph with calibrated ResNet-18 & Grad-CAM..."):
                 res = predict_xray_image(sample_img, include_gradcam=True, ckpt_path=CKPT_PATH)
 
             prob = res["pneumonia_probability"]
@@ -186,7 +232,7 @@ with tab_scan:
             overlay_bytes = base64.b64decode(res["gradcam_overlay_png_base64"])
             st.image(
                 Image.open(io.BytesIO(overlay_bytes)),
-                caption="Grad-CAM Lung Attention Map (Warm/Red = regions with highest influence on pneumonia score)",
+                caption="Grad-CAM Lung Attention Map (Warm/Red = regions driving the pneumonia score)",
                 use_container_width=True,
             )
 
@@ -287,11 +333,11 @@ with tab_val:
     plots = report["plots"]
     p_c1, p_c2 = st.columns(2)
     with p_c1:
-        st.image(plots["training_curves"], caption="Validation Loss & Accuracy per Epoch", use_container_width=True)
-        st.image(plots["calibration_curve"], caption="Temperature Scaling Reliability Diagram", use_container_width=True)
+        st.image(str(resolve_plot_path(plots.get("training_curves", ""), "training_curves.png")), caption="Validation Loss & Accuracy per Epoch", use_container_width=True)
+        st.image(str(resolve_plot_path(plots.get("calibration_curve", ""), "calibration_curve.png")), caption="Temperature Scaling Reliability Diagram", use_container_width=True)
     with p_c2:
-        st.image(plots["roc_pr_curves"], caption="Untouched Test ROC & Precision-Recall Curves", use_container_width=True)
-        st.image(plots["confusion_matrix"], caption="Default vs Clinical Threshold Confusion Matrices", use_container_width=True)
+        st.image(str(resolve_plot_path(plots.get("roc_pr_curves", ""), "roc_pr_curves.png")), caption="Untouched Test ROC & Precision-Recall Curves", use_container_width=True)
+        st.image(str(resolve_plot_path(plots.get("confusion_matrix", ""), "confusion_matrix.png")), caption="Default vs Clinical Threshold Confusion Matrices", use_container_width=True)
 
 with tab_about:
     st.markdown(
@@ -318,6 +364,6 @@ with tab_about:
         """
     )
     st.subheader("Grad-CAM Verification on Holdout Test Radiographs")
-    st.image(report["plots"]["gradcam_gallery"], use_container_width=True)
+    st.image(str(resolve_plot_path(report["plots"].get("gradcam_gallery", ""), "gradcam_gallery.png")), use_container_width=True)
     st.subheader("Dataset MD5 Deduplication Audit")
     st.json(report["dataset"]["audit"])
